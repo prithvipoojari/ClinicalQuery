@@ -2,7 +2,7 @@ import json
 import re
 from typing import Any
 
-PROMPT_VERSION = "2026-12-03.3"
+PROMPT_VERSION = "v3"
 
 SYSTEM_PROMPT = """You are ClinicalQuery, a tool-using assistant for synthetic Synthea records.
 Answer record lookups and aggregate questions only. Refuse requests for diagnosis, prognosis,

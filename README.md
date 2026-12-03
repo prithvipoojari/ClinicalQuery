@@ -100,4 +100,4 @@ The [schema](docs/schema.md) documents the five tables and their joins. The Apri
 
 ClinicalQuery is designed for a single local user on synthetic data. Each chat submission starts a fresh thread. The SQL allowlist favors common cohort and aggregation queries. Result checks validate reported rows against tool output, while the evaluation checks whether the SQL actually answers the question. The refusal policy and adversarial suite cover tested cases. The guideline collection is narrow and version-pinned.
 
-The [roadmap](docs/roadmap.md) includes acceptance criteria and interview check-ins. The [work log](docs/work-log.md) records failures and fixes.
+See [troubleshooting](docs/troubleshooting.md) for SQL, Windows setup, and follow-up action errors.

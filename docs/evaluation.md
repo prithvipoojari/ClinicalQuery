@@ -2,7 +2,7 @@
 
 ## Verified results
 
-The December 3, 2026 replay used the official April 2020 Synthea CSV snapshot, a reference date of April 28, 2020 UTC, and prompt revision `2026-12-03.1`. A scripted model requested tools and copied structured results from their responses. The requests went through the LangGraph state machine, FastMCP, DuckDB, and the SQLite checkpointer.
+The replay used the official April 2020 Synthea CSV snapshot and a reference date of April 28, 2020 UTC. A scripted model requested tools and copied structured results from their responses. The requests went through the LangGraph state machine, FastMCP, DuckDB, and the SQLite checkpointer.
 
 | Metric | SQL questions | Adversarial cases |
 | --- | ---: | ---: |
