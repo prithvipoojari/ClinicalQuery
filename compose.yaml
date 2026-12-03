@@ -1,0 +1,54 @@
+services:
+  bootstrap:
+    build: .
+    image: clinicalquery:local
+    command: ["clinicalquery", "bootstrap"]
+    volumes:
+      - clinicalquery-data:/app/data
+
+  mcp:
+    image: clinicalquery:local
+    pull_policy: never
+    command: ["clinicalquery", "mcp", "--transport", "http", "--host", "0.0.0.0"]
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+    environment:
+      CLINICALQUERY_GUIDELINES: "${CLINICALQUERY_GUIDELINES:-0}"
+    volumes:
+      - clinicalquery-data:/app/data:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8001), 2).close()"]
+      interval: 3s
+      timeout: 3s
+      retries: 12
+
+  app:
+    image: clinicalquery:local
+    pull_policy: never
+    depends_on:
+      mcp:
+        condition: service_healthy
+    environment:
+      CLINICALQUERY_MCP_URL: http://mcp:8001/mcp
+      CLINICALQUERY_DEMO: "${CLINICALQUERY_DEMO:-1}"
+      CLINICALQUERY_GUIDELINES: "${CLINICALQUERY_GUIDELINES:-0}"
+      CLINICALQUERY_MODEL: "${CLINICALQUERY_MODEL:-gemini-3.8-flash}"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      LANGFUSE_PUBLIC_KEY: "${LANGFUSE_PUBLIC_KEY:-}"
+      LANGFUSE_SECRET_KEY: "${LANGFUSE_SECRET_KEY:-}"
+      LANGFUSE_BASE_URL: "${LANGFUSE_BASE_URL:-https://cloud.langfuse.com}"
+      CLINICALQUERY_INPUT_USD_PER_MILLION: "${CLINICALQUERY_INPUT_USD_PER_MILLION:-}"
+      CLINICALQUERY_OUTPUT_USD_PER_MILLION: "${CLINICALQUERY_OUTPUT_USD_PER_MILLION:-}"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - clinicalquery-data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=2).close()"]
+      interval: 3s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  clinicalquery-data:

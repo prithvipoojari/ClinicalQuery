@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>ClinicalQuery</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-content">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">+</span>ClinicalQuery</div>
+      <span class="mode" id="mode" hidden></span>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="intro">
+      <h1>Ask the patient records</h1>
+      <p>Query the Synthea snapshot with SQL-backed answers.</p>
+    </div>
+
+    <section class="workspace" aria-label="ClinicalQuery chat">
+      <div class="chat-log" id="messages" role="log" aria-label="Conversation" aria-live="polite">
+        <div class="empty" id="empty">
+          <h2>Start with a question</h2>
+          <div class="examples">
+            <button type="button" data-prompt="As of 2020-03-31, which living patients with active type 2 diabetes had no recorded HbA1c in the preceding year? Return up to 20 patient IDs and each patient's latest HbA1c date.">Find a missing A1c record</button>
+            <button type="button" data-prompt="How many patients are in the synthetic dataset?">Count patients</button>
+          </div>
+        </div>
+      </div>
+      <form id="chat" class="composer">
+        <label for="message" class="sr-only">Question about the synthetic records</label>
+        <textarea id="message" name="message" rows="2" maxlength="4000" placeholder="Ask a question about the dataset" required></textarea>
+        <button class="primary" id="send" type="submit">Send</button>
+      </form>
+    </section>
+    <div class="footer">
+      <p>Synthetic patient data. This project does not provide medical advice.</p>
+      <p role="status" id="status"></p>
+    </div>
+  </main>
+</body>
+</html>

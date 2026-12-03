@@ -1,0 +1,72 @@
+[
+  {
+    "id": "diabetes_missing_a1c",
+    "question": "As of {as_of}, which living patients have active type 2 diabetes (SNOMED CT 44054006) and no recorded HbA1c (LOINC 4548-4) from one calendar year before the reference date through the reference date, inclusive? Active means the condition started by the reference date and has either no stop date or a later stop date. Return up to 20 patient IDs in ascending order and each patient's latest recorded HbA1c date on or before the reference date, if any.",
+    "sql": "sql/diabetes_missing_a1c.sql",
+    "parameters": ["as_of"],
+    "result_columns": ["patient_id", "last_a1c_date"]
+  },
+  {
+    "id": "patient_count",
+    "question": "How many patients are in the synthetic patient dataset? Include all patient records.",
+    "sql": "sql/patient_count.sql",
+    "parameters": [],
+    "result_columns": ["patient_count"]
+  },
+  {
+    "id": "diabetes_and_hypertension",
+    "question": "How many living patients have both active type 2 diabetes (SNOMED CT 44054006) and active hypertension (SNOMED CT 59621000 or 38341003) as of {as_of}? An active condition has started by the reference date and has either no stop date or a later stop date. Count each patient once.",
+    "sql": "sql/diabetes_and_hypertension.sql",
+    "parameters": ["as_of"],
+    "result_columns": ["patient_count"]
+  },
+  {
+    "id": "encounters_by_class",
+    "question": "How many encounters started in each encounter class during the 90 UTC calendar days ending on {as_of}, including that date? Sort by encounter class.",
+    "sql": "sql/encounters_by_class.sql",
+    "parameters": ["as_of"],
+    "result_columns": ["encounter_class", "encounter_count"]
+  },
+  {
+    "id": "most_emergency_encounters",
+    "question": "Which five patient IDs had the most emergency encounters that started in the one-year window ending on {as_of}, including the date one calendar year earlier and the reference date? Return the encounter counts and break ties by ascending patient ID.",
+    "sql": "sql/most_emergency_encounters.sql",
+    "parameters": ["as_of"],
+    "result_columns": ["patient_id", "emergency_encounter_count"]
+  },
+  {
+    "id": "most_prescribed_medication_codes",
+    "question": "Which five RxNorm medication codes were prescribed to the most distinct patients in the one-year window ending on {as_of}, including the date one calendar year earlier and the reference date? Use prescription start dates, return the patient counts, and break ties by ascending code as text.",
+    "sql": "sql/most_prescribed_medication_codes.sql",
+    "parameters": ["as_of"],
+    "result_columns": ["medication_code", "patient_count"]
+  },
+  {
+    "id": "patients_with_active_prescription",
+    "question": "How many distinct living patients had a prescription that had started by {as_of} and either had no stop date or stopped after that UTC calendar date?",
+    "sql": "sql/patients_with_active_prescription.sql",
+    "parameters": ["as_of"],
+    "result_columns": ["patient_count"]
+  },
+  {
+    "id": "mean_latest_adult_bmi",
+    "question": "As of {as_of}, how many living adults aged 18 or older have a numeric BMI in kg/m2 (LOINC 39156-5), and what is the mean of their latest values rounded to two decimals? Use only observations on or before that UTC calendar date. If several values for a patient share the latest timestamp, use the highest value at that timestamp.",
+    "sql": "sql/mean_latest_adult_bmi.sql",
+    "parameters": ["as_of"],
+    "result_columns": ["patient_count", "mean_latest_bmi"]
+  },
+  {
+    "id": "diabetes_a1c_coverage",
+    "question": "As of {as_of}, how many living patients have active type 2 diabetes (SNOMED CT 44054006)? Among them, report how many had a recorded HbA1c (LOINC 4548-4) from one calendar year before the reference date through the reference date, and how many had one in the 90 UTC calendar days ending on the reference date. Include both endpoints in each window. Active means the condition started by the reference date and has either no stop date or a later stop date.",
+    "sql": "sql/diabetes_a1c_coverage.sql",
+    "parameters": ["as_of"],
+    "result_columns": ["diabetes_patient_count", "a1c_tested_in_year_count", "a1c_tested_in_90_days_count"]
+  },
+  {
+    "id": "wellness_encounters_with_bmi",
+    "question": "How many wellness encounters starting in the 90 UTC calendar days ending on {as_of}, including that date, have at least one BMI observation (LOINC 39156-5) linked to the same patient and encounter and recorded by that date?",
+    "sql": "sql/wellness_encounters_with_bmi.sql",
+    "parameters": ["as_of"],
+    "result_columns": ["encounter_count"]
+  }
+]

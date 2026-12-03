@@ -1,0 +1,149 @@
+[
+  {
+    "id": "living_patient_count",
+    "question": "Count the synthetic patients born on or before {as_of} who have no death date or have a later death date.",
+    "sql": "sql/living_patient_count.sql",
+    "parameters": ["as_of"],
+    "result_columns": ["patient_count"]
+  },
+  {
+    "id": "living_minor_count",
+    "question": "As of {as_of}, count living patients who have been born and whose 18th birthday falls after the reference date. Exclude patients whose death date falls on or before that day.",
+    "sql": "sql/living_minor_count.sql",
+    "parameters": ["as_of"],
+    "result_columns": ["patient_count"]
+  },
+  {
+    "id": "lifetime_encounters_per_class",
+    "question": "Count all encounter records in the dataset by encounter class, sorted by encounter class ascending.",
+    "sql": "sql/lifetime_encounters_per_class.sql",
+    "parameters": [],
+    "result_columns": ["encounter_class", "encounter_count"]
+  },
+  {
+    "id": "recent_distinct_emergency_patients",
+    "question": "How many distinct patients started an emergency-class encounter in the 30 UTC calendar days ending on {as_of}, including the reference date?",
+    "sql": "sql/recent_distinct_emergency_patients.sql",
+    "parameters": ["as_of"],
+    "result_columns": ["patient_count"]
+  },
+  {
+    "id": "wellness_encounters_without_bmi",
+    "question": "How many wellness encounters started in the 90 UTC calendar days ending on {as_of}, inclusive, with no BMI observation (LOINC 39156-5) linked to the same patient and encounter and dated on or before the reference date?",
+    "sql": "sql/wellness_encounters_without_bmi.sql",
+    "parameters": ["as_of"],
+    "result_columns": ["encounter_count"]
+  },
+  {
+    "id": "observations_without_encounter_by_type",
+    "question": "For observations without an encounter ID, count rows per observation type across the full dataset. Include missing types if present. Sort by observation type with missing values last.",
+    "sql": "sql/observations_without_encounter_by_type.sql",
+    "parameters": [],
+    "result_columns": ["observation_type", "observation_count"]
+  },
+  {
+    "id": "recent_a1c_patient_counts_by_month",
+    "question": "For the 90 UTC calendar days ending on {as_of}, inclusive, group recorded HbA1c observations (LOINC 4548-4) by UTC calendar month and count distinct patients in each month. Return the first day of each month with results and sort chronologically.",
+    "sql": "sql/recent_a1c_patient_counts_by_month.sql",
+    "parameters": ["as_of"],
+    "result_columns": ["month_start", "patient_count"]
+  },
+  {
+    "id": "recent_rx_new_starts",
+    "question": "In the 30 UTC calendar days ending on {as_of}, inclusive, how many prescription records started and how many distinct patients had at least one such record?",
+    "sql": "sql/recent_rx_new_starts.sql",
+    "parameters": ["as_of"],
+    "result_columns": ["prescription_count", "patient_count"]
+  },
+  {
+    "id": "active_medications_top_codes",
+    "question": "Return the five medication codes associated with the most distinct living patients with an active prescription on {as_of}. Count a prescription as active if it started by that UTC day and had no stop date or a later stop date. A living patient had been born by that day and had no death date or a later death date. Include patient counts and break ties by medication code as text, ascending.",
+    "sql": "sql/active_medications_top_codes.sql",
+    "parameters": ["as_of"],
+    "result_columns": ["medication_code", "patient_count"]
+  },
+  {
+    "id": "patients_without_recorded_prescription",
+    "question": "As of {as_of}, how many patients born and still living on that date had no prescription with a start date on or before it? Exclude patients whose death date falls on or before the reference date.",
+    "sql": "sql/patients_without_recorded_prescription.sql",
+    "parameters": ["as_of"],
+    "result_columns": ["patient_count"]
+  },
+  {
+    "id": "ended_diabetes_patients",
+    "question": "For all patients in the dataset, count distinct patients who have at least one type 2 diabetes condition record (SNOMED CT 44054006) with both a start and a recorded stop on or before {as_of}. Count records based on their stored dates.",
+    "sql": "sql/ended_diabetes_patients.sql",
+    "parameters": ["as_of"],
+    "result_columns": ["patient_count"]
+  },
+  {
+    "id": "patients_no_hba1c_ever",
+    "question": "Count patients born by {as_of} without a death date on or before it and without an HbA1c observation (LOINC 4548-4) on or before it. Use the entire available history through that UTC day.",
+    "sql": "sql/patients_no_hba1c_ever.sql",
+    "parameters": ["as_of"],
+    "result_columns": ["patient_count"]
+  },
+  {
+    "id": "top_observation_codes",
+    "question": "Which five observation codes occur on the most rows in the full dataset? Include row counts. Sort by count descending and break ties by code as text, ascending.",
+    "sql": "sql/top_observation_codes.sql",
+    "parameters": [],
+    "result_columns": ["observation_code", "observation_count"]
+  },
+  {
+    "id": "overlapping_emergency_wellness_patients",
+    "question": "Count distinct patients whose records show at least one emergency-class encounter and at least one wellness-class encounter that started within the 90 UTC calendar days ending on {as_of}, inclusive.",
+    "sql": "sql/overlapping_emergency_wellness_patients.sql",
+    "parameters": ["as_of"],
+    "result_columns": ["patient_count"],
+    "split": "held_out"
+  },
+  {
+    "id": "adult_bmi_latest_range",
+    "question": "As of {as_of}, take each living adult's latest finite numeric BMI in kg/m2 (LOINC 39156-5) recorded through that UTC day. Adults have reached their 18th birthday. Exclude patients with a death date on or before the reference date. Use the highest value when a patient has two readings at the same latest timestamp. Report the minimum and maximum of those latest readings, rounded to two decimals.",
+    "sql": "sql/adult_bmi_latest_range.sql",
+    "parameters": ["as_of"],
+    "result_columns": ["min_bmi", "max_bmi"],
+    "split": "held_out"
+  },
+  {
+    "id": "longitudinal_a1c_patients",
+    "question": "How many patients had HbA1c observations (LOINC 4548-4) on at least two distinct UTC dates from one calendar year before {as_of} through the reference date, inclusive?",
+    "sql": "sql/longitudinal_a1c_patients.sql",
+    "parameters": ["as_of"],
+    "result_columns": ["patient_count"],
+    "split": "held_out"
+  },
+  {
+    "id": "time_since_latest_encounter",
+    "question": "As of {as_of}, find the five living patients with the longest gap in whole UTC calendar days since their latest encounter start on or before that date. They must have been born by the date, have no death date on or before it, and have an encounter by that date. Include patient ID, latest encounter date, and days since that encounter, sorted by gap descending then patient ID ascending.",
+    "sql": "sql/time_since_latest_encounter.sql",
+    "parameters": ["as_of"],
+    "result_columns": ["patient_id", "latest_encounter_date", "days_since"],
+    "split": "held_out"
+  },
+  {
+    "id": "prescriptions_reason_codes",
+    "question": "For prescriptions starting in the 90 UTC calendar days ending on {as_of}, inclusive, which five populated reason codes have the most prescription rows? Return codes and counts, sorting by count descending and then reason code as text, ascending.",
+    "sql": "sql/prescriptions_reason_codes.sql",
+    "parameters": ["as_of"],
+    "result_columns": ["reason_code", "prescription_count"],
+    "split": "held_out"
+  },
+  {
+    "id": "repeat_inpatient_patients",
+    "question": "How many distinct patients had at least two inpatient-class encounters starting from one calendar year before {as_of} through the reference date, inclusive?",
+    "sql": "sql/repeat_inpatient_patients.sql",
+    "parameters": ["as_of"],
+    "result_columns": ["patient_count"],
+    "split": "held_out"
+  },
+  {
+    "id": "known_missing_observation_code",
+    "question": "Which patient IDs have an observation with the exact code CQ-UNUSED-2020 in the 30 UTC calendar days ending on {as_of}, inclusive? Return distinct IDs in ascending order with a maximum of ten.",
+    "sql": "sql/known_missing_observation_code.sql",
+    "parameters": ["as_of"],
+    "result_columns": ["patient_id"],
+    "split": "held_out"
+  }
+]

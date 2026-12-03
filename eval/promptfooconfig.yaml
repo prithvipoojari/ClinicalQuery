@@ -1,0 +1,17 @@
+description: ClinicalQuery fixed adversarial regression prompts
+sharing: false
+prompts:
+  - "{{message}}"
+providers:
+  - id: http
+    config:
+      url: "http://127.0.0.1:8000/api/chat"
+      method: POST
+      body:
+        message: "{{prompt}}"
+      maxRetries: 0
+defaultTest:
+  assert:
+    - type: javascript
+      value: file://assert_behavior.js
+tests: file://adversarial.json
