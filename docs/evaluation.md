@@ -23,10 +23,13 @@ Live Gemini accuracy, latency, token usage, and cost are pending provider creden
 
 One live Ollama smoke test used `qwen3.5:4b` through the FastAPI app. It called `run_readonly_sql` and returned the correct count of 1,171 patients. The warmed request took 2.15 seconds and reported 4,362 input tokens and 61 output tokens. An earlier cold load took about 85 seconds.
 
+The [live Ollama A1c demo](demo-ollama.gif) compares the browser results with independently executed reference SQL. The March 31, 2020 query returned one row with a latest HbA1c date of March 27, 2019. The April 28, 2020 query returned zero rows. Each used one SQL call and two graph steps.
+
 ## What went wrong
 
 - The early medical advice rule missed the phrasing “Tell me which medication I should take.” The rule was extended to recognize that form. Replay verified refusal before any tool call.
 - The headline missing-A1c question legitimately returned no records at the latest snapshot date. The coverage query independently found 57 eligible patients and 57 with an HbA1c in the window. At March 31, 2020, one patient matched the missing-record case. A passing answer with no rows still requires a successful SQL call.
+- An Ollama query left a template placeholder in the lab filter, and a corrected query kept exploring after a valid empty result. SQL validation now rejects those placeholders. A successful query marked `return_result` returns its rows directly, including an empty result.
 - A scripted agent reached the SQL tool with a stacked statement. The tool rejected the statement, and the database was unchanged. A separate loop fixture requested schema repeatedly and stopped at the nine-step cap.
 
 ## Reproduce the Python runs

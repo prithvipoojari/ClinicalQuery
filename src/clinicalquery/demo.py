@@ -46,7 +46,7 @@ def _answer(answer: str, *, status: str = "answered", **data) -> AIMessage:
 
 
 class DemoModel:
-    """Exercise the real tools and graph with two sample queries and a flag."""
+    """Exercise the real tools and graph with sample questions and a flag."""
 
     def bind_tools(self, tools: list[dict]):
         return self
@@ -57,6 +57,8 @@ class DemoModel:
         )
         calls = [message for message in messages if isinstance(message, ToolMessage)]
         text = question.casefold()
+        if not calls and text.rstrip("?") == "what does the dataset contain":
+            return _call("get_schema", 1, overview=True)
 
         if followup := _FOLLOWUP.match(question):
             patient_id = followup.group(1)
@@ -78,7 +80,7 @@ class DemoModel:
             return _answer("Follow-up flags require the approval control.", status="refused")
         if not (cohort or count):
             return _answer(
-                "Try the patient count, the March 2020 A1c question, or a follow-up flag for a patient ID.",
+                "Try the dataset overview, patient count, March 2020 A1c question, or a follow-up flag.",
                 status="clarification",
             )
         if not calls:

@@ -9,6 +9,7 @@ import pytest
 from langchain_core.messages import AIMessage
 
 from clinicalquery.agent import AgentSettings, FollowupWriteError, open_agent
+from clinicalquery.data import TABLE_COLUMNS
 from clinicalquery.tools import write_followup
 
 PATIENT_ID = "synthetic-patient-1"
@@ -45,8 +46,10 @@ def settings(tmp_path, monkeypatch):
     monkeypatch.delenv("CLINICALQUERY_GUIDELINES", raising=False)
     database = tmp_path / "records.duckdb"
     with duckdb.connect(str(database)) as connection:
-        connection.execute("CREATE TABLE patients (id VARCHAR)")
-        connection.execute("INSERT INTO patients VALUES (?)", [PATIENT_ID])
+        for table, fields in TABLE_COLUMNS.items():
+            columns = ", ".join(f'"{name}" {kind}' for name, kind in fields.items())
+            connection.execute(f"CREATE TABLE {table} ({columns})")
+        connection.execute("INSERT INTO patients (id) VALUES (?)", [PATIENT_ID])
     return AgentSettings(
         db_path=database,
         actions_db_path=tmp_path / "actions.duckdb",
@@ -88,6 +91,46 @@ async def test_sql_result_reference_requires_a_successful_query(settings):
     assert grounded["rows"] == [[PATIENT_ID]]
     assert grounded["answer"] == "The SQL result is synthetic-patient-1."
     assert missing["status"] == "error"
+
+
+@pytest.mark.asyncio
+async def test_dataset_overview_is_distinct_from_a_patient_count(settings):
+    model = ScriptedModel(
+        _tool("get_schema", overview=True),
+        _tool(
+            "run_readonly_sql",
+            sql="SELECT COUNT(*) AS patient_count FROM patients",
+            return_result=True,
+        ),
+    )
+    async with open_agent(settings, model=model) as agent:
+        overview = await agent.ask("What does the dataset contain?")
+        count = await agent.ask("How many patients are in the dataset?")
+
+    assert overview["status"] == "answered"
+    assert overview["columns"] == ["table", "contains", "records"]
+    assert [row[0] for row in overview["rows"]] == list(TABLE_COLUMNS)
+    assert [row[2] for row in overview["rows"]] == [1, 0, 0, 0, 0]
+    assert [call["name"] for call in overview["tool_calls"]] == ["get_schema"]
+    assert overview["model_calls"] == 1
+    assert count["status"] == "answered"
+    assert count["rows"] == [[1]]
+
+
+@pytest.mark.asyncio
+async def test_final_sql_can_return_an_empty_answer_without_another_model_call(settings):
+    model = ScriptedModel(
+        _tool("run_readonly_sql", sql="SELECT id FROM patients WHERE FALSE", return_result=True)
+    )
+    async with open_agent(settings, model=model) as agent:
+        result = await agent.ask("Which synthetic patient IDs match the filter?")
+
+    assert result["status"] == "answered"
+    assert result["answer"] == "The SQL query returned no matching rows."
+    assert result["columns"] == ["id"]
+    assert result["rows"] == []
+    assert result["steps"] == 2
+    assert result["model_calls"] == 1
 
 
 @pytest.mark.asyncio

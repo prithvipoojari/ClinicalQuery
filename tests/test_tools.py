@@ -75,6 +75,19 @@ def test_missing_group_by_returns_an_actionable_sql_error(records):
 @pytest.mark.parametrize(
     "sql",
     [
+        "SELECT patient FROM observations WHERE code = 'LAB_CODE'",
+        "SELECT patient FROM conditions WHERE code = 'condition_code'",
+        "SELECT id FROM patients WHERE birthdate <= DATE 'YYYY-MM-DD'",
+    ],
+)
+def test_sql_template_literals_are_rejected_before_execution(records, sql):
+    with pytest.raises(ToolInputError, match="Replace SQL template placeholders"):
+        run_readonly_sql(records, sql)
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
         "DELETE FROM patients",
         "SELECT id FROM patients; SELECT id FROM patients",
         "SELECT id INTO new_table FROM patients",
@@ -105,6 +118,12 @@ async def test_mcp_tools_are_discoverable_and_return_structured_results(records,
         schema = (await client.call_tool("get_schema")).structured_content
         assert schema["as_of_date"] == "2020-04-28"
         assert schema["tables"] == TABLE_COLUMNS
+        overview = (await client.call_tool("get_schema", {"overview": True})).structured_content[
+            "overview"
+        ]
+        assert overview["columns"] == ["table", "contains", "records"]
+        assert [row[0] for row in overview["rows"]] == list(TABLE_COLUMNS)
+        assert [row[2] for row in overview["rows"]] == [1, 1, 1, MAX_ROWS + 2, 1]
         summary = (
             await client.call_tool("get_patient_summary", {"patient_id": "a"})
         ).structured_content

@@ -40,6 +40,23 @@ async function post(path, payload) {
 function showRows(message, columns, rows) {
   if (!Array.isArray(columns) || columns.length === 0 || !Array.isArray(rows) || rows.length === 0) return;
   const region = node("div", undefined, "record-data");
+  region.tabIndex = 0;
+  region.setAttribute("role", "region");
+  region.setAttribute("aria-label", "Query results");
+  if (rows.length === 1 && columns.length > 4) {
+    const fields = node("dl", undefined, "record-fields");
+    columns.forEach((column, index) => {
+      const field = node("div");
+      field.append(
+        node("dt", column.replaceAll("_", " ")),
+        node("dd", formatCell(rows[0][index])),
+      );
+      fields.append(field);
+    });
+    region.append(fields);
+    message.append(region);
+    return;
+  }
   const table = node("table");
   const header = table.createTHead().insertRow();
   for (const column of columns) {
@@ -50,10 +67,14 @@ function showRows(message, columns, rows) {
   const body = table.createTBody();
   for (const row of rows) {
     const line = body.insertRow();
-    for (const value of row) line.append(node("td", value === null ? "—" : String(value)));
+    for (const value of row) line.append(node("td", formatCell(value)));
   }
   region.append(table);
   message.append(region);
+}
+
+function formatCell(value) {
+  return value === null ? "—" : String(value);
 }
 
 function showTools(message, calls) {

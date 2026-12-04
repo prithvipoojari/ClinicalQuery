@@ -19,20 +19,23 @@ def create_server(database: Path) -> FastMCP:
     server = FastMCP("ClinicalQuery", mask_error_details=True)
 
     @server.tool(annotations=_READ_ONLY)
-    def get_schema() -> dict:
-        """Get the allowed tables, join keys, and snapshot date for the synthetic records."""
+    def get_schema(overview: bool = False) -> dict:
+        """Get schema details. Set overview true to answer what data the dataset contains."""
         try:
-            return tools.get_schema(database)
+            return tools.get_schema(database, overview=overview)
         except tools.ToolInputError as error:
             raise ToolError(str(error)) from error
 
     @server.tool(annotations=_READ_ONLY)
-    def run_readonly_sql(sql: str) -> dict:
-        """Run one DuckDB SELECT over the allowed tables and return capped columns and rows."""
+    def run_readonly_sql(sql: str, return_result: bool = False) -> dict:
+        """Run one DuckDB SELECT. Set return_result true for a query that answers the question."""
         try:
-            return tools.run_readonly_sql(database, sql)
+            result = tools.run_readonly_sql(database, sql)
         except tools.ToolInputError as error:
             raise ToolError(str(error)) from error
+        if return_result:
+            result["return_result"] = True
+        return result
 
     @server.tool(annotations=_READ_ONLY)
     def get_patient_summary(patient_id: str) -> dict:

@@ -17,8 +17,16 @@ from clinicalquery.data import TABLE_COLUMNS
 MAX_QUERY_LENGTH = 12_000
 MAX_ROWS = 100
 QUERY_TIMEOUT = 5
+_TABLE_DESCRIPTIONS = {
+    "patients": "Synthetic patient demographics and birth and death dates",
+    "encounters": "Healthcare visits, encounter types, and dates",
+    "conditions": "Recorded conditions and diagnoses",
+    "observations": "Lab results, vital signs, and other measurements",
+    "medications": "Medication records and start and stop dates",
+}
 _WRITE_LOCK = Lock()
 _SELECT_TYPES = (exp.Select, exp.Union, exp.Intersect, exp.Except)
+_TEMPLATE_LITERALS = frozenset({"lab_code", "condition_code", "yyyy-mm-dd"})
 _FUNCTIONS = frozenset(
     [
         "ABS",
@@ -162,6 +170,15 @@ def _validate_expressions(query: exp.Expression) -> None:
         exp.Values,
     )
     for node in query.walk():
+        if (
+            isinstance(node, exp.Literal)
+            and node.is_string
+            and node.this.casefold() in _TEMPLATE_LITERALS
+        ):
+            raise ToolInputError(
+                "Replace SQL template placeholders with the requested date or actual codes. "
+                "For HbA1c use '4548-4' and for type 2 diabetes use '44054006'."
+            )
         if isinstance(node, unsupported) or (
             isinstance(node, exp.With) and node.args.get("recursive")
         ):
@@ -208,9 +225,18 @@ def _json_value(value):
     return str(value)
 
 
-def get_schema(database: Path) -> dict:
+def get_schema(database: Path, *, overview: bool = False) -> dict:
     with _read_connection(database) as connection:
         (as_of,) = connection.execute("SELECT MAX(start)::DATE FROM encounters").fetchone()
+        if overview:
+            rows = []
+            for table, description in _TABLE_DESCRIPTIONS.items():
+                (count,) = connection.execute(f"SELECT COUNT(*) FROM {table}").fetchone()
+                rows.append([table, description, count])
+            return {
+                "as_of_date": _json_value(as_of),
+                "overview": {"columns": ["table", "contains", "records"], "rows": rows},
+            }
     return {
         "tables": TABLE_COLUMNS,
         "as_of_date": _json_value(as_of),

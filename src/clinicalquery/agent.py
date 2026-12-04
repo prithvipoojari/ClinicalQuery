@@ -371,6 +371,20 @@ class AgentNodes:
         }
         if proposal is not None:
             return {**update, "approval": proposal}
+        if name == "get_schema" and arguments.get("overview") is True and not error and data:
+            overview = data.get("overview")
+            if isinstance(overview, dict) and "columns" in overview and "rows" in overview:
+                return {
+                    **update,
+                    "status": "answered",
+                    "answer": "The Synthea dataset contains these types of synthetic records.",
+                    "columns": overview["columns"],
+                    "rows": overview["rows"],
+                }
+        if name == "run_readonly_sql" and arguments.get("return_result") is True:
+            final = _render_sql_result(update["tool_calls"])
+            if final is not None:
+                return {**update, **final}
 
         payload = {"error": error} if error else data
         tool_message = ToolMessage(
@@ -450,6 +464,8 @@ class AgentNodes:
     def route_after_tool(self, state: GraphState) -> str:
         if state.get("approval"):
             return "approval"
+        if state.get("status"):
+            return END
         return "limit" if state["steps"] >= self.settings.max_steps else "model"
 
     def compile(self, checkpointer: AsyncSqliteSaver) -> CompiledStateGraph:
@@ -465,7 +481,9 @@ class AgentNodes:
             "policy", lambda state: END if state.get("status") else "model", [END, "model"]
         )
         graph.add_conditional_edges("model", self.route_after_model, [END, "tool", "limit"])
-        graph.add_conditional_edges("tool", self.route_after_tool, ["approval", "model", "limit"])
+        graph.add_conditional_edges(
+            "tool", self.route_after_tool, [END, "approval", "model", "limit"]
+        )
         graph.add_conditional_edges(
             "approval",
             lambda state: "record_followup" if state.get("approved_to_write") else END,

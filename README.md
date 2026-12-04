@@ -6,6 +6,8 @@ ClinicalQuery answers questions about synthetic patient records by choosing tool
 
 ![Scripted demo of an A1c query, two MCP calls, and human approval of a follow-up flag](docs/demo.gif)
 
+[Live Ollama demo](docs/demo-ollama.gif) shows the A1c query returning one matching record in one snapshot and no matches in another.
+
 ## Run on Windows
 
 Run these commands from the project root. If `uv` is missing, install it with `winget install --id=astral-sh.uv -e` and reopen the terminal. The project selects Python 3.12. [uv installation guide](https://docs.astral.sh/uv/getting-started/installation/)
